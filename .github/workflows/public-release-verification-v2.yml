@@ -1,0 +1,1018 @@
+name: Public release verification v2
+"on":
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Enter VERIFY PUBLIC RELEASES V2 ONCE
+        required: true
+        type: string
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Verify pinned public references
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/bin:/bin
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$GITHUB_RUN_ATTEMPT" != 1 ||
+                "$GITHUB_REPOSITORY" != "87hy576fgr-droid/public-signature-verification" ||
+                "$CONFIRM" != "VERIFY PUBLIC RELEASES V2 ONCE" ]]; then
+            echo "PUBLIC_VERIFY_STOP DISPATCH_SCOPE"
+            exit 1
+          fi
+          if [[ "$RUNNER_OS" != Linux || "$RUNNER_ARCH" != X64 || "$ImageOS" != ubuntu24 ||
+                ! "$ImageVersion" =~ ^[0-9]{8}\.[0-9]+\.[0-9]+$ ]]; then
+            echo "PUBLIC_VERIFY_STOP RUNNER_IDENTITY"
+            exit 1
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/public-verification.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          cd "$work"
+          cat > pins.json <<'PUBLIC_PINS_JSON'
+          {
+            "sigstore_tuf_root": "27aea7e372aa7864065174f0661784fcf8b0e28b1dbfebeada31a0f1fb19167f",
+            "wheels": [
+              {
+                "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+                "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+                "size": 13427
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/b1/db/dceb9dd5b231e1da801793f8acc9f3c52a7e1afe40bb1aae37e02b0faad5/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+                "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+                "size": 221822
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+                "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+                "size": 4752576
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl",
+                "sha256": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8",
+                "size": 360455
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/de/15/545e2b6cf2e3be84bc1ed85613edd75b8aea69807a71c26f4ca6a9258e82/email_validator-2.3.0-py3-none-any.whl",
+                "sha256": "80f13f623413e6b197ae73bb10bf4eb0908faf509ad8362c5edeb0be7fd450b4",
+                "size": 35604
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/42/77/de194443bf38daed9452139e960c632b0ef9f9a5dd9ce605fdf18ca9f1b1/id-1.6.1-py3-none-any.whl",
+                "sha256": "f5ec41ed2629a508f5d0988eda142e190c9c6da971100612c4de9ad9f9b237ca",
+                "size": 14689
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+                "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+                "size": 69583
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/b3/81/4da04ced5a082363ecfa159c010d200ecbd959ae410c10c0264a38cac0f5/markdown_it_py-4.2.0-py3-none-any.whl",
+                "sha256": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a",
+                "size": 91687
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl",
+                "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+                "size": 9979
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/7c/ae/ecbbbfd0e4343a6a521d49b3c8656fb4643dee2a4f6eaf941cf3280391a8/platformdirs-4.14.5-py3-none-any.whl",
+                "sha256": "8e778c6fa421516f4d3369449f8df3b0e1b72c0e0005fe88e3ec772d0a14e750",
+                "size": 35402
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/90/11/0e6f11117525ff0eec40ebac3d313376f102df93ca44ad9e893ee85e4f89/pycparser-3.11-py3-none-any.whl",
+                "sha256": "51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80",
+                "size": 51178
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/97/01/c71a71258b58659c72504e5fd65b451f6e36e34dc931d0b237ded213c814/pydantic-2.14.2-py3-none-any.whl",
+                "sha256": "7efbf7507b937931cd32a5755acb00ea1cf5ccb1d4e8067a5850d5069e382118",
+                "size": 490403
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/08/93/2a6556bbdb8e918175af9d849a5d0b367b5644e41939d040f3a7215b1339/pydantic_core-2.50.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+                "sha256": "9667637665acba166a7dbbc786f14c50512d3a01f7199e0e1a13b929e92d7c7a",
+                "size": 2242782
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+                "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+                "size": 1250147
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+                "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+                "size": 33860
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/11/ae/19139fee184916065705d660bad203b676dc40b449afff36f79818c59c4f/rfc3161_client-1.0.9-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+                "sha256": "fac3f440a507555e684dc5daba75e33dc08f0f45fdefa48448f19001233a6b21",
+                "size": 2415566
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl",
+                "sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+                "size": 9240
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl",
+                "sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+                "size": 310654
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/50/1e/56bf4531475c32a8503c040ab7f05c34430a0c6b5744bf6c373246dd3c97/securesystemslib-1.6.0-py3-none-any.whl",
+                "sha256": "1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e",
+                "size": 874777
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/9f/e7/31bdaf2f99e3a4875c26086a34276012a6f6e64e68690f23e8af47c4ae55/sigstore-4.6.0-py3-none-any.whl",
+                "sha256": "df10bc2b87b821df0922405377305b875894e6ce6007175b3eddb3bcc9b23cfa",
+                "size": 116700
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/12/dc/7a19864a7bc9f43121ab459e12768ab0080590e3e1b60a29b2f2eb01fb85/sigstore_models-0.0.6-py3-none-any.whl",
+                "sha256": "5201a68f4d7d0f8bec1e2f4378eb646b084c52609a4e31db8c385095fff68b2e",
+                "size": 13213
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/45/7c/f0b4e19fd424df4cc964f5d454e1d814fd2dc3b386342e6040441024318f/sigstore_rekor_types-0.0.18-py3-none-any.whl",
+                "sha256": "b62bf38c5b1a62bc0d7fe0ee51a0709e49311d137c7880c329882a8f4b2d1d78",
+                "size": 20610
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/a2/10/171e306e4a19ff980b9029ce5a523881e34bc6a2a52750fb1853f49f0fb9/tuf-7.0.1-py3-none-any.whl",
+                "sha256": "d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c",
+                "size": 56253
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+                "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+                "size": 45571
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/67/81/4add07e5172b7ac40d8ed5ff580409a7801a4fe26d529bdd915401dabfbe/typing_inspection-0.4.4-py3-none-any.whl",
+                "sha256": "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147",
+                "size": 14750
+              },
+              {
+                "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+                "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+                "size": 135717
+              }
+            ]
+          }
+          PUBLIC_PINS_JSON
+          cat > public-source.sha256 <<'PUBLIC_PUBLIC_SOURCE_SHA256'
+          29e4b8f5f1658542a8c13e2dd277358c9c48f2b2f7318652ef1675e402b9d2af  Python-3.11.2.tar.xz
+          541a41fe9ed7307378c5e22462f41c1084f561d6a2b03d8a65335f9a29504eb3  Python-3.11.2.tar.xz.asc
+          25ee4b50ffc68660e2f8f3bd559b1ef9cc3c115ea60ace60223c8ae591ee066b  Python-3.11.2.tar.xz.sigstore
+          74f81645b4e3156d1e9a88c8dd9259271b89c7099d64af89a2a6996b592faa1f  archive-key-12-security.asc
+          c2a9a16fde95e037bafd0fa6b7e31f41b4ff1e85851de5558f19a2a2f0e955e2  archive-key-12.asc
+          743228b0bd99db92c91c5c133952cea0ff0c93a2b5b47a058973f3cab40d6481  bookworm-binary-all.Packages.xz
+          9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5  bookworm-binary-amd64.Packages.xz
+          514fa7383ac74807a811c667c3bddc721d07919da65894b560b62e077e6f7b87  bookworm-security-binary-all.Packages.xz
+          47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2  bookworm-security-binary-amd64.Packages.xz
+          c8d8695b7519a3eb4926a7e60ce0ddbb5fe449d6b4f97a88f0eec9c06e47889b  bookworm-security.InRelease
+          70bcac4a3e2c0a3366ad6a6c9663e68fde15d653916c8c33691289cfa313ea76  bookworm-updates-binary-all.Packages.xz
+          87e7e94047fb7fb6f4ceecc7022d4bee55b66031cc2a7666d3196f3e0aabb846  bookworm-updates-binary-amd64.Packages.xz
+          37ab80881ca5fa9f5f7c865d74ae02d76c06b642cee1c7b315435a227c31d9a9  bookworm-updates.InRelease
+          77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa  bookworm.InRelease
+          521e9f6a9f9b92ee8d5ce74345e8cfd04028dae9db6f571259d584b293549824  release-12.asc
+          PUBLIC_PUBLIC_SOURCE_SHA256
+          cat > verify.py <<'PUBLIC_VERIFY_PY'
+          """Public-source verifier for an explicitly reviewed Linux runner job."""
+
+          import base64
+          from datetime import datetime, timedelta, timezone
+          from email.utils import parsedate_to_datetime
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import shutil
+          import stat
+          import subprocess
+          import sys
+          import tempfile
+          from urllib import error, parse, request
+          from zipfile import ZipFile
+
+
+          MIB = 1024**2
+          RESERVE = 8192 * MIB
+          MAX_WORK = 2048 * MIB
+          TUF = "https://tuf-repo-cdn.sigstore.dev"
+          PYTHON = "/usr/bin/python3.12"
+          FILTER_LIBRARY = "/usr/lib/x86_64-linux-gnu/libseccomp.so.2"
+          FILTER_CODES = {
+              "FILTER_PLATFORM", "FILTER_LIBRARY", "FILTER_INIT", "FILTER_RULE", "FILTER_PRIVILEGE",
+              "FILTER_LOAD", "FILTER_INACTIVE", "FILTER_CANARY", "FILTER_EXEC", "FILTER_ENTRY",
+              "FILTER_ARGUMENTS", "PUBLISHER_SIGNATURE", "PUBLISHER_REPOSITORY_ID",
+              "KEY_PARSE", "KEY_FINGERPRINT", "KEY_IMPORT", "KEY_EXPORT_PUBLIC", "OPENPGP_SIGNATURE",
+              "OPENPGP_STATUS", "SIGNER_MISSING", "ARCHIVE_SIGNER_ROLE", "CD_SIGNER_ROLE",
+              "INDEX_TABLE", "SUITE_IDENTITY", "RELEASE_FUTURE", "RELEASE_EXPIRED",
+              "UPDATES_FRESHNESS_CAP", "VALID_UNTIL_MISSING", "INDEX_ROW", "INDEX_SIGNED_BINDING", "CD_CHECKSUM_ROW",
+          }
+          TOOLS = (PYTHON, "/usr/bin/gpg", "/usr/bin/gpgv", "/usr/bin/gpg-agent", "/usr/bin/gpgconf",
+                   "/usr/bin/gh", "/usr/bin/ldd", "/usr/bin/bash")
+          PUBLISHER = "sigstore/sigstore-python"
+          PUBLISHER_ID = "447691086"
+          SOURCE_COMMIT = "c2e3f93e0cbc27afdc2a52ed002e16a164c03c48"
+          SOURCE_LOCK_SHA = "6c3cdeaddf7efa825d2422ab51a2a938f4355e42d7e8736117d3d5e7218e5dca"
+          PUBLISH_PREDICATE = "https://docs.pypi.org/attestations/publish/v1"
+          PUBLISH_IDENTITY = "https://github.com/" + PUBLISHER + "/.github/workflows/release.yml@refs/tags/v4.6.0"
+          PY_ARCHIVE = "Python-3.11.2.tar.xz"
+          SIGSTORE = "sigstore-4.6.0-py3-none-any.whl"
+          SIGSTORE_SHA = "df10bc2b87b821df0922405377305b875894e6ce6007175b3eddb3bcc9b23cfa"
+          LOG_ID = bytes.fromhex("c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d")
+          MANIFEST_SHA = "16d94061f52f43e53034e38ec9971dc6ac14b4396338b7b6e49980b5fd3ab962"
+          ISO = "debian-12.15.0-amd64-netinst.iso"
+          ISO_BASE = "https://cloudfront.debian.net/cdimage/archive/latest-oldstable/amd64/iso-cd/"
+          ISO_SHA = "cd4462c06aa8892e692c0c4b9c17802f38c8ab8690e85cbfb5ccaa5956e9af17"
+          ARCHIVE = {
+              "archive-key-12.asc": "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8",
+              "archive-key-12-security.asc": "05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0",
+              "release-12.asc": "4D64FEC119C2029067D6E791F8D2585B8783D481",
+          }
+          CD = {"10460DAD76165AD81FBC0CE9988021A964E6EA7D", "DF9B9C49EAA9298432589D76DA87E80D6294BE9B"}
+          SUITES = {
+              "bookworm": ("https://deb.debian.org/debian/dists/", ("archive-key-12.asc", "release-12.asc")),
+              "bookworm-updates": ("https://deb.debian.org/debian/dists/", ("archive-key-12.asc",)),
+              "bookworm-security": ("https://deb.debian.org/debian-security/dists/", ("archive-key-12-security.asc",)),
+          }
+          # Labels from the pinned InRelease packets. These signatures are never trusted.
+          OTHER_SIGNERS = {
+              "bookworm": {"78DBA3BC47EF2265"},
+              "bookworm-updates": {"78DBA3BC47EF2265"},
+              "bookworm-security": {"BDE6D2B9216EC7A8"},
+          }
+          HOSTS = {
+              "www.python.org", "ftp-master.debian.org", "deb.debian.org", "cloudfront.debian.net",
+              "keyring.debian.org", "files.pythonhosted.org", "tuf-repo-cdn.sigstore.dev",
+              "api.github.com", "pypi.org", "github.com", "release-assets.githubusercontent.com",
+          }
+
+
+          class Stop(Exception):
+              pass
+
+
+          def check(ok, code):
+              if not ok:
+                  raise Stop(code)
+
+
+          def sha(path, name="sha256"):
+              digest = hashlib.new(name)
+              with Path(path).open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(128 * 1024), b""):
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+
+          def hex_digest(value, size=64):
+              return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{%s}" % size, value) is not None
+
+
+          def space(directory, next_bytes=0):
+              used = sum(p.stat().st_size for p in directory.rglob("*") if p.is_file() and not p.is_symlink())
+              check(used + next_bytes <= MAX_WORK, "WORK_LIMIT")
+              check(shutil.disk_usage(directory).free >= RESERVE + next_bytes, "DISK_RESERVE")
+
+
+          def verified_redirect(source_url, target_url):
+              source, target = parse.urlsplit(source_url), parse.urlsplit(target_url)
+              return (source.scheme == "https" and source.netloc == "github.com" and not source.query
+                      and re.fullmatch(r"/actions/runner-images/releases/download/ubuntu24%2F\d{8}\.\d+/sbom\.ubuntu-24\.04\.json\.zip",
+                                       source.path) is not None
+                      and target.scheme == "https" and target.netloc == "release-assets.githubusercontent.com"
+                      and target.path.startswith("/github-production-release-asset")
+                      and not target.fragment)
+
+
+          class ReleaseRedirect(request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, url):
+                  if code in {301, 302, 303, 307, 308} and verified_redirect(req.full_url, url):
+                      return super().redirect_request(req, fp, code, msg, headers, url)
+                  return None
+
+
+          def response(url):
+              parsed = parse.urlsplit(url)
+              check(parsed.scheme == "https" and parsed.netloc in HOSTS and not parsed.fragment, "URL_NOT_ALLOWED")
+              opener = request.build_opener(request.ProxyHandler({}), ReleaseRedirect())
+              return opener.open(url, timeout=20)
+
+
+          def fetch(url, destination, cap, work, expected=None):
+              space(work, cap)
+              count = 0
+              with response(url) as stream, destination.open("xb") as target:
+                  for chunk in iter(lambda: stream.read(128 * 1024), b""):
+                      count += len(chunk)
+                      check(count <= cap, "DOWNLOAD_LIMIT")
+                      target.write(chunk)
+              check(0 < count and (expected is None or sha(destination) == expected), "DOWNLOAD_HASH_OR_SIZE")
+              space(work)
+
+
+          def local(argv, code, *, env=None):
+              result = subprocess.run(argv, capture_output=True, env=env, text=True, timeout=150)
+              check(result.returncode == 0, code)
+              return result.stdout
+
+
+          def wheel_specs(pins):
+              wheels = pins["wheels"]
+              check(isinstance(wheels, list) and 1 <= len(wheels) <= 64, "WHEEL_LOCK_PENDING")
+              by_name = {}
+              for entry in wheels:
+                  check(set(entry) == {"url", "sha256", "size"}, "WHEEL_LOCK")
+                  url = parse.urlsplit(entry["url"])
+                  name = Path(url.path).name
+                  check(url.scheme == "https" and url.netloc == "files.pythonhosted.org"
+                        and url.path.startswith("/packages/") and not url.query and not url.fragment
+                        and re.fullmatch(r"[A-Za-z0-9_.+%-]+\.whl", name) and name not in by_name
+                        and hex_digest(entry["sha256"]) and type(entry["size"]) is int
+                        and 0 < entry["size"] <= 32 * MIB, "WHEEL_LOCK")
+                  by_name[name] = entry
+              check(SIGSTORE in by_name and by_name[SIGSTORE]["sha256"] == SIGSTORE_SHA
+                    and sum(entry["size"] for entry in wheels) <= 128 * MIB, "SIGSTORE_WHEEL_PIN")
+              return by_name
+
+
+          def release_asset(release, image_version):
+              major, build, _ = image_version.split(".")
+              tag = f"ubuntu24/{major}.{build}"
+              check(release["tag_name"] == tag and not release["draft"] and not release["prerelease"]
+                    and re.search(r"^[ \t]*[-*] Image Version: " + re.escape(image_version) + r"\s*$",
+                                  release["body"], re.M), "RUNNER_RELEASE_VERSION")
+              name = "sbom.ubuntu-24.04.json.zip"
+              matches = [asset for asset in release["assets"] if asset["name"] == name and asset["state"] == "uploaded"]
+              check(len(matches) == 1, "RUNNER_SBOM_ASSET")
+              asset = matches[0]
+              digest = asset["digest"]
+              check(isinstance(digest, str) and digest.startswith("sha256:") and hex_digest(digest[7:])
+                    and type(asset["size"]) is int and 0 < asset["size"] <= 64 * MIB, "RUNNER_SBOM_PIN")
+              url = "https://github.com/actions/runner-images/releases/download/" + parse.quote(tag, safe="") + "/" + name
+              return url, digest[7:], asset["size"]
+
+
+          def sbom_checksums(archive_path, paths):
+              names = {path.lstrip("/") for path in paths}
+              found = {}
+              matcher = re.compile(rb'\{"fileName":"(?:\./|/)?([^"\\]+)"')
+              decoder = json.JSONDecoder()
+              with ZipFile(archive_path) as archive:
+                  members = archive.infolist()
+                  check(len(members) == 1 and members[0].filename == "sbom.json"
+                        and 0 < members[0].file_size <= 512 * MIB, "RUNNER_SBOM_FORMAT")
+                  with archive.open(members[0]) as stream:
+                      tail = b""
+                      for chunk in iter(lambda: stream.read(MIB), b""):
+                          data = tail + chunk
+                          for match in matcher.finditer(data):
+                              name = match[1].decode("utf-8", errors="replace")
+                              if name not in names:
+                                  continue
+                              fragment = data[match.start():match.start() + 8192]
+                              try:
+                                  item, _ = decoder.raw_decode(fragment.decode("utf-8", errors="replace"))
+                              except ValueError:
+                                  continue
+                              hashes = [entry["checksumValue"] for entry in item.get("checksums", [])
+                                        if entry["algorithm"] == "SHA256"]
+                              check(len(hashes) == 1 and hex_digest(hashes[0])
+                                    and found.get(name, hashes[0]) == hashes[0], "RUNNER_SBOM_FILE_DIGEST")
+                              found[name] = hashes[0]
+                          tail = data[-8192:]
+              check(found.keys() == names, "RUNNER_SBOM_FILE_MISSING")
+              return {"/" + name: digest for name, digest in found.items()}
+
+
+          def checked_paths(archive, paths):
+              expected = sbom_checksums(archive, paths)
+              for name in paths:
+                  path = Path(name)
+                  identity = path.stat()
+                  check(stat.S_ISREG(identity.st_mode) and identity.st_uid == 0 and not identity.st_mode & 0o022
+                        and sha(path) == expected[name], "RUNNER_FILE_MISMATCH")
+
+
+          def resolved(path):
+              name = str(Path(path).resolve(strict=True))
+              check(name.startswith(("/usr/bin/", "/usr/lib/", "/usr/lib64/")), "RUNNER_FILE_LOCATION")
+              return name
+
+
+          def mapped_libraries():
+              maps = (line.split(maxsplit=5) for line in Path("/proc/self/maps").read_text().splitlines())
+              return {resolved(fields[5]) for fields in maps
+                      if len(fields) == 6 and fields[5].startswith("/") and "x" in fields[1]}
+
+
+          def dynamic_libraries(binaries, vendor=None):
+              paths = set()
+              for binary in sorted(binaries):
+                  result = subprocess.run(["/usr/bin/bash", "/usr/bin/ldd", binary],
+                                          capture_output=True, text=True, timeout=15)
+                  output = result.stdout + result.stderr
+                  if result.returncode == 1 and output.strip() == "not a dynamic executable":
+                      continue
+                  check(result.returncode == 0 and "not found" not in output, "RUNNER_LOADER")
+                  for line in output.splitlines():
+                      match = re.search(r"(?:=>\s+|^\s*)(/[^ ]+)\s+\(", line)
+                      if match:
+                          library = Path(match[1]).resolve(strict=True)
+                          if vendor is not None and library.is_relative_to(vendor):
+                              check(library.is_file(), "WHEEL_LIBRARY_PATH")
+                          else:
+                              paths.add(resolved(match[1]))
+                      else:
+                          check(line.lstrip().startswith("linux-vdso"), "RUNNER_LOADER_OUTPUT")
+              return paths
+
+
+          def preflight(work):
+              version = os.environ.get("ImageVersion", "")
+              check(platform.system() == "Linux" and platform.machine() == "x86_64"
+                    and os.environ.get("ImageOS") == "ubuntu24"
+                    and re.fullmatch(r"\d{8}\.\d+\.\d+", version)
+                    and sys.version_info[:2] == (3, 12) and os.confstr("CS_GNU_LIBC_VERSION") == "glibc 2.39", "RUNNER_IDENTITY")
+              tag = "ubuntu24/" + version.rsplit(".", 1)[0]
+              info = work / "runner-release.json"
+              fetch("https://api.github.com/repos/actions/runner-images/releases/tags/" + parse.quote(tag, safe=""),
+                    info, MIB, work)
+              url, digest, size = release_asset(json.loads(info.read_text()), version)
+              archive = work / "runner-sbom.zip"
+              fetch(url, archive, size, work, digest)
+              check(archive.stat().st_size == size, "RUNNER_SBOM_SIZE")
+
+              guard_library = resolved(FILTER_LIBRARY)
+              tools = {resolved(path) for path in TOOLS} | {guard_library}
+              critical_extensions = set()
+              for module in ("_ssl", "_hashlib", "_socket", "_ctypes", "zlib", "_lzma", "_bz2"):
+                  spec = importlib.util.find_spec(module)
+                  check(spec is not None, "RUNNER_PYTHON_MODULE")
+                  if spec.origin not in {"built-in", "frozen"}:
+                      critical_extensions.add(resolved(spec.origin))
+              already_mapped = mapped_libraries()
+              checked_paths(archive, tools | critical_extensions | already_mapped)
+              loadable = (tools - {resolved("/usr/bin/ldd")}) | critical_extensions
+              checked_paths(archive, dynamic_libraries(loadable) - already_mapped)
+              print("RUNNER_RELEASE_FILES_OK", version, digest, flush=True)
+              return guard_library, sha(guard_library)
+
+
+          def references(manifest):
+              urls = {
+                  PY_ARCHIVE + suffix: "https://www.python.org/ftp/python/3.11.2/" + PY_ARCHIVE + suffix
+                  for suffix in ("", ".asc", ".sigstore")
+              }
+              urls.update({name: "https://ftp-master.debian.org/keys/" + name for name in ARCHIVE})
+              for suite, (base, _) in SUITES.items():
+                  urls[suite + ".InRelease"] = f"{base}{suite}/InRelease"
+                  for arch in ("all", "amd64"):
+                      name = f"{suite}-binary-{arch}.Packages.xz"
+                      urls[name] = f"{base}{suite}/main/binary-{arch}/by-hash/SHA256/{manifest[name]}"
+              check(len(manifest) == len(urls) == 15 and manifest.keys() == urls.keys(), "REFERENCE_SET")
+              return urls
+
+
+          def guarded_error(phase, result):
+              if result.returncode == 0:
+                  return None
+              if result.returncode < 0:
+                  return f"{phase.upper()}_CHILD_SIGNAL {abs(result.returncode)}"
+              match = re.fullmatch(r"PUBLIC_VERIFY_STOP ([A-Z_]+)\n?", result.stderr)
+              code = match[1] if match and match[1] in FILTER_CODES else "CHILD_EXIT"
+              return f"{phase.upper()}_{code} {result.returncode}"
+
+
+          def offline(work, guard, phase):
+              env = {"HOME": str(work), "XDG_DATA_HOME": str(work / "data"),
+                     "XDG_CACHE_HOME": str(work / "cache"), "PATH": "/usr/bin:/bin", "LC_ALL": "C",
+                     "GH_NO_UPDATE_NOTIFIER": "1", "GH_NO_EXTENSION_UPDATE_NOTIFIER": "1"}
+              helper = Path(__file__).with_name("offline_guard.py")
+              argv = [PYTHON, "-I", "-S", "-B", str(helper), *guard, phase, str(work)]
+              try:
+                  result = subprocess.run(argv, capture_output=True, stdin=subprocess.DEVNULL,
+                                          close_fds=True, env=env, text=True, timeout=150)
+              except subprocess.TimeoutExpired as failure:
+                  raise Stop(phase.upper() + "_TIMEOUT") from failure
+              except OSError as failure:
+                  raise Stop(phase.upper() + "_SPAWN") from failure
+              classified = guarded_error(phase, result)
+              if classified is not None:
+                  raise Stop(classified)
+              return result.stdout
+
+
+          def release_lock(work, wheels):
+              api = "https://api.github.com/repos/" + PUBLISHER
+              commit = work / "publisher-commit.json"
+              fetch(api + "/commits/" + SOURCE_COMMIT, commit, MIB, work)
+              entry = json.loads(commit.read_text())
+              verification = entry["commit"]["verification"]
+              check(entry["sha"] == SOURCE_COMMIT and verification["verified"] is True
+                    and verification["reason"] == "valid", "PUBLISHER_COMMIT")
+              lock_path = work / "publisher-lock.json"
+              fetch(api + "/contents/install/requirements.txt?ref=" + SOURCE_COMMIT, lock_path, MIB, work)
+              lock = json.loads(lock_path.read_text())
+              check(lock["encoding"] == "base64" and lock["path"] == "install/requirements.txt", "PUBLISHER_LOCK_FORMAT")
+              data = base64.b64decode("".join(lock["content"].split()), validate=True)
+              check(hashlib.sha256(data).hexdigest() == SOURCE_LOCK_SHA, "PUBLISHER_LOCK_PIN")
+              sections = re.split(r"(?m)^(?=[a-z0-9-]+==)", data.decode("utf-8"))
+              locked = {}
+              for section in sections[1:]:
+                  item = re.match(r"^([a-z0-9-]+)==([^\s;]+)", section)
+                  check(item is not None and item[1] not in locked, "PUBLISHER_LOCK_ENTRY")
+                  locked[item[1]] = (item[2], set(re.findall(r"sha256:([a-f0-9]{64})", section)))
+              check(len(wheels) == 26 and len(locked) == 29, "PUBLISHER_WHEEL_COUNT")
+              for filename, wheel in wheels.items():
+                  name, version, *_ = filename.split("-")
+                  if filename != SIGSTORE:
+                      expected_version, hashes = locked[name.replace("_", "-")]
+                      check(version == expected_version and wheel["sha256"] in hashes, "PUBLISHER_DEPENDENCY")
+
+
+          def extract_wheels(work):
+              vendor = work / "vendor"
+              vendor.mkdir()
+              expanded = 0
+              for path in sorted((work / "wheels").glob("*.whl")):
+                  with ZipFile(path) as wheel:
+                      for item in wheel.infolist():
+                          name = Path(item.filename)
+                          mode = item.external_attr >> 16
+                          check(not name.is_absolute() and ".." not in name.parts and "\\" not in item.filename
+                                and not stat.S_ISLNK(mode) and name.suffix != ".pth"
+                                and not any(part.endswith(".data") for part in name.parts), "WHEEL_LAYOUT")
+                          destination = vendor / name
+                          if item.is_dir():
+                              destination.mkdir(parents=True, exist_ok=True)
+                              continue
+                          expanded += item.file_size
+                          check(expanded <= 256 * MIB, "WHEEL_EXPANSION_LIMIT")
+                          destination.parent.mkdir(parents=True, exist_ok=True)
+                          with wheel.open(item) as source, destination.open("xb") as target:
+                              shutil.copyfileobj(source, target, 128 * 1024)
+
+
+          def publisher_bundle(document):
+              entries = document["attestation_bundles"]
+              check(document["version"] == 1 and len(entries) == 1, "PUBLISHER_ENVELOPE")
+              entry = entries[0]
+              check(entry["publisher"]["kind"] == "GitHub" and entry["publisher"]["repository"] == PUBLISHER
+                    and entry["publisher"]["workflow"] == "release.yml"
+                    and len(entry["attestations"]) == 1, "PUBLISHER_IDENTITY")
+              attestation = entry["attestations"][0]
+              envelope = attestation["envelope"]
+              statement = json.loads(base64.b64decode(envelope["statement"], validate=True))
+              check(attestation["version"] == 1 and statement["_type"] == "https://in-toto.io/Statement/v1"
+                    and statement["predicateType"] == PUBLISH_PREDICATE
+                    and statement["subject"] == [{"name": SIGSTORE, "digest": {"sha256": SIGSTORE_SHA}}],
+                    "PUBLISHER_SUBJECT")
+              vm = attestation["verification_material"]
+              check(bool(vm["transparency_entries"])
+                    and all(item.get("inclusionProof", {}).get("checkpoint") for item in vm["transparency_entries"]),
+                    "PUBLISHER_LOG_PROOF")
+              return {
+                  "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+                  "verificationMaterial": {"certificate": {"rawBytes": vm["certificate"]},
+                                           "tlogEntries": vm["transparency_entries"]},
+                  "dsseEnvelope": {"payloadType": "application/vnd.in-toto+json", "payload": envelope["statement"],
+                                   "signatures": [{"sig": envelope["signature"]}]},
+              }
+
+
+          def verify_publisher(work):
+              root, _ = trust_paths(work)
+              trusted = work / "trusted-roots.jsonl"
+              trusted.write_text(json.dumps(json.loads(root.read_text())) + "\n")
+              output = local(
+                  ["/usr/bin/gh", "attestation", "verify", str(work / "wheels" / SIGSTORE),
+                   "--bundle", str(work / "publisher-bundle.json"), "--custom-trusted-root", str(trusted),
+                   "--repo", PUBLISHER, "--cert-identity", PUBLISH_IDENTITY,
+                   "--cert-oidc-issuer", "https://token.actions.githubusercontent.com", "--source-digest", SOURCE_COMMIT,
+                   "--source-ref", "refs/tags/v4.6.0",
+                   "--predicate-type", PUBLISH_PREDICATE, "--format", "json"], "PUBLISHER_SIGNATURE"
+              )
+              results = json.loads(output)
+              check(len(results) == 1
+                    and str(results[0]["verificationResult"]["signature"]["certificate"]["sourceRepositoryIdentifier"])
+                    == PUBLISHER_ID, "PUBLISHER_REPOSITORY_ID")
+              print("SIGSTORE_PUBLISHER_OK")
+
+
+          def import_ring(work, entries, ring):
+              home = work / (ring + ".home")
+              home.mkdir(mode=0o700)
+              gpg = ["/usr/bin/gpg", "--no-options", "--batch", "--homedir", str(home), "--no-auto-key-retrieve", "--no-autostart"]
+              for filename, fingerprint in entries.items():
+                  source = str(work / filename)
+                  records = local([*gpg, "--with-colons", "--import-options", "show-only", "--dry-run",
+                                   "--import", source], "KEY_PARSE").splitlines()
+                  primaries = [records[i + 1].split(":")[9] for i, line in enumerate(records)
+                               if line.startswith("pub:") and records[i + 1].startswith("fpr:")]
+                  check(sum(line.startswith("pub:") for line in records) == 1
+                        and primaries == [fingerprint] and not any(line.startswith("sec:") for line in records),
+                        "KEY_FINGERPRINT")
+                  local([*gpg, "--import", source], "KEY_IMPORT")
+              exported = home / "trusted.gpg"
+              local([*gpg, "--output", str(exported), "--export", *entries.values()], "KEY_EXPORT_PUBLIC")
+              return exported
+
+
+          def signer_status(returncode, output, other_signers):
+              records = [line.split()[1:] for line in output.splitlines() if line.startswith("[GNUPG:] ")]
+              check(not any(row[0] in {"BADSIG", "REVKEYSIG", "EXPKEYSIG", "EXPSIG", "KEYREVOKED", "SIGEXPIRED",
+                                       "KEYEXPIRED", "NODATA", "FAILURE"} for row in records), "OPENPGP_STATUS")
+              errors = [row for row in records if row[0] == "ERRSIG"]
+              missing = [row for row in records if row[0] == "NO_PUBKEY"]
+              check(returncode == (2 if other_signers else 0)
+                    and len(errors) == len(missing) == len(other_signers)
+                    and all(len(row) >= 7 and row[6] == "9" for row in errors)
+                    and {row[1] for row in errors} == {row[1] for row in missing} == other_signers,
+                    "OPENPGP_SIGNATURE")
+              signers = {row[-1] for row in records if row[0] == "VALIDSIG" and len(row) == 11}
+              check(bool(signers), "SIGNER_MISSING")
+              return signers
+
+
+          def valid_signers(ring, data, signature=None, *, other_signers=frozenset()):
+              cmd = ["/usr/bin/gpgv", "--homedir", str(ring.parent), "--keyring", str(ring),
+                     "--status-fd", "1"]
+              result = subprocess.run([*cmd, *([str(signature)] if signature else []), str(data)],
+                                      capture_output=True, text=True, timeout=150)
+              return signer_status(result.returncode, result.stdout, other_signers)
+
+
+          def index_entries(release, suite, now):
+              skim = release.split("\nSHA256:\n", 1)
+              check(len(skim) == 2, "INDEX_TABLE")
+              header, rest = skim
+              fields = dict(re.findall(r"^([A-Za-z-]+): (.*)$", header, re.M))
+              check(fields.get("Codename") == suite and fields.get("Suite") == suite.replace("bookworm", "oldstable", 1),
+                    "SUITE_IDENTITY")
+              issued = parsedate_to_datetime(fields["Date"])
+              check(issued <= now + timedelta(minutes=5), "RELEASE_FUTURE")
+              if "Valid-Until" in fields:
+                  expiry = parsedate_to_datetime(fields["Valid-Until"])
+                  check(issued < expiry and now < expiry, "RELEASE_EXPIRED")
+              elif suite == "bookworm-updates":
+                  check(now < issued + timedelta(days=7), "UPDATES_FRESHNESS_CAP")
+              else:
+                  check(suite == "bookworm", "VALID_UNTIL_MISSING")
+              for arch in ("all", "amd64"):
+                  target = f"main/binary-{arch}/Packages.xz"
+                  pattern = rf"^ ([a-f0-9]{{64}}) +([0-9]+) {re.escape(target)}$"
+                  rows = re.findall(pattern, rest.split("\nSHA512:", 1)[0], re.M)
+                  check(len(rows) == 1, "INDEX_ROW")
+                  yield f"{suite}-binary-{arch}.Packages.xz", rows[0][0], int(rows[0][1])
+
+
+          def iso_digest(text):
+              rows = re.findall(rf"^([a-f0-9]{{128}}) [ *]{re.escape(ISO)}$", text, re.M)
+              check(len(rows) == 1, "CD_CHECKSUM_ROW")
+              return rows[0]
+
+
+          def verify_debian(work):
+              now = datetime.now(timezone.utc)
+              for suite, (_, keys) in SUITES.items():
+                  ring = import_ring(work, {name: ARCHIVE[name] for name in keys}, suite)
+                  release = work / (suite + ".InRelease")
+                  check(valid_signers(ring, release, other_signers=OTHER_SIGNERS[suite])
+                        == {ARCHIVE[name] for name in keys}, "ARCHIVE_SIGNER_ROLE")
+                  for filename, digest, size in index_entries(release.read_text(), suite, now):
+                      path = work / filename
+                      check(path.stat().st_size == size and sha(path) == digest, "INDEX_SIGNED_BINDING")
+              print("DEBIAN_ARCHIVE_AND_INDICES_OK")
+              ring = import_ring(work, {key + ".asc": key for key in sorted(CD)}, "cd")
+              sums = work / "SHA512SUMS"
+              check(valid_signers(ring, sums, work / "SHA512SUMS.sign") <= CD, "CD_SIGNER_ROLE")
+              print(iso_digest(sums.read_text()))
+
+
+          def trust_paths(work):
+              repo = parse.quote(TUF, safe="")
+              return (work / "cache/sigstore-python/tuf" / repo / "trusted_root.json",
+                      work / "data/sigstore-python/tuf" / repo)
+
+
+          def tuf_update(work):
+              # These imports are bound by the reviewed upstream dependency lock.
+              sys.path.insert(0, str(work / "vendor"))
+              from tuf.ngclient import Updater
+              from tuf.ngclient.fetcher import FetcherInterface
+              from tuf.api.exceptions import DownloadHTTPError
+
+              class TufFetcher(FetcherInterface):
+                  downloaded = 0
+
+                  def _fetch(self, url):
+                      check(parse.urlsplit(url).netloc == "tuf-repo-cdn.sigstore.dev", "TUF_HOST")
+                      try:
+                          with response(url) as stream:
+                              for part in iter(lambda: stream.read(32 * 1024), b""):
+                                  self.downloaded += len(part)
+                                  check(self.downloaded < 32 * MIB, "TUF_LIMIT")
+                                  yield part
+                      except error.HTTPError as exc:
+                          raise DownloadHTTPError("TUF HTTP error", exc.code) from None
+
+              trusted_root, data = trust_paths(work)
+              cache = trusted_root.parent
+              cache.mkdir(parents=True)
+              data.mkdir(parents=True)
+              updater = Updater(metadata_dir=str(data), metadata_base_url=TUF,
+                                target_base_url=TUF + "/targets/", target_dir=str(cache),
+                                fetcher=TufFetcher(), bootstrap=(work / "root.json").read_bytes())
+              updater.refresh()
+              for filename in ("trusted_root.json", "signing_config.v0.2.json"):
+                  target = updater.get_targetinfo(filename)
+                  check(target is not None, "TUF_TARGET")
+                  updater.download_target(target, filepath=str(cache / filename))
+              root = json.loads((cache / "trusted_root.json").read_text())
+              check(root["certificateAuthorities"] and any(
+                  base64.b64decode(log["logId"]["keyId"], validate=True) == LOG_ID for log in root["tlogs"]
+              ), "HISTORICAL_FULCIO_REKOR")
+
+
+          def verify_python(work):
+              sys.path.insert(0, str(work / "vendor"))
+              from sigstore._cli import main as sigstore_main
+
+              sigstore_main(["verify", "identity", "--offline", "--bundle", str(work / (PY_ARCHIVE + ".sigstore")),
+                             "--cert-identity", "pablogsal@python.org", "--cert-oidc-issuer", "https://accounts.google.com",
+                             str(work / PY_ARCHIVE)])
+              print("CPYTHON_SIGSTORE_OK", sha(work / PY_ARCHIVE))
+
+
+          def run(pins_path, manifest_path):
+              pins = json.loads(pins_path.read_text())
+              wheels = wheel_specs(pins)
+              check(hex_digest(pins["sigstore_tuf_root"]), "TUF_ROOT_PIN_MISSING")
+              check(sha(manifest_path) == MANIFEST_SHA, "REFERENCE_MANIFEST_PIN")
+              manifest = {filename: digest for digest, filename in
+                          (line.split() for line in manifest_path.read_text().splitlines())}
+              check(len(manifest_path.read_text().splitlines()) == 15 and all(map(hex_digest, manifest.values())),
+                    "REFERENCE_MANIFEST")
+              with tempfile.TemporaryDirectory(prefix="public-verification-") as directory:
+                  work = Path(directory)
+                  guard = preflight(work)
+                  check(offline(work, guard, "probe").strip() == "PUBLIC_FILTER_CANARY_OK", "FILTER_CANARY_RECEIPT")
+                  print("PUBLIC_FILTER_CANARY_OK", flush=True)
+                  release_lock(work, wheels)
+                  provenance = work / "publisher-provenance.json"
+                  fetch(f"https://pypi.org/integrity/sigstore/4.6.0/{SIGSTORE}/provenance", provenance, MIB, work)
+                  (work / "publisher-bundle.json").write_text(json.dumps(publisher_bundle(json.loads(provenance.read_text()))))
+                  (work / "wheels").mkdir()
+                  expanded = 0
+                  for name, entry in wheels.items():
+                      path = work / "wheels" / name
+                      fetch(entry["url"], path, entry["size"], work, entry["sha256"])
+                      check(path.stat().st_size == entry["size"], "WHEEL_SIZE")
+                      with ZipFile(path) as wheel:
+                          expanded += sum(member.file_size for member in wheel.infolist())
+                          check(expanded <= 256 * MIB, "WHEEL_EXPANSION_LIMIT")
+                          if name == SIGSTORE:
+                              root_path = "sigstore/_store/" + parse.quote(TUF, safe="") + "/root.json"
+                              check(wheel.getinfo(root_path).file_size <= MIB, "TUF_ROOT_SIZE")
+                              root = wheel.read(root_path)
+                              check(hashlib.sha256(root).hexdigest() == pins["sigstore_tuf_root"], "TUF_ROOT_PIN")
+                              (work / "root.json").write_bytes(root)
+                  space(work, 384 * MIB)
+                  extract_wheels(work)
+                  vendor = (work / "vendor").resolve()
+                  native = {str(path) for path in vendor.rglob("*.so") if path.is_file()}
+                  checked_paths(work / "runner-sbom.zip", dynamic_libraries(native, vendor))
+                  local([PYTHON, "-I", "-S", "-B", __file__, "tuf", str(work)],
+                        "TUF_REFRESH", env={"HOME": str(work), "PATH": "/usr/bin:/bin", "LC_ALL": "C"})
+                  check(offline(work, guard, "publisher").strip() == "SIGSTORE_PUBLISHER_OK",
+                        "PUBLISHER_RECEIPT")
+                  print("SIGSTORE_PUBLISHER_OK", flush=True)
+                  urls = references(manifest)
+                  for name in sorted(name for name in urls if name.startswith(PY_ARCHIVE)):
+                      fetch(urls.pop(name), work / name, 32 * MIB, work, manifest[name])
+                  check(offline(work, guard, "python").strip()
+                        == "CPYTHON_SIGSTORE_OK " + manifest[PY_ARCHIVE], "CPYTHON_RECEIPT")
+                  print("CPYTHON_SIGSTORE_OK", manifest[PY_ARCHIVE], flush=True)
+                  print("CPYTHON_ASC_REFERENCE_HASH_ONLY", flush=True)
+                  for name, url in urls.items():
+                      fetch(url, work / name, 32 * MIB, work, manifest[name])
+                  for fingerprint in sorted(CD):
+                      fetch(f"https://keyring.debian.org/pks/lookup?op=get&search=0x{fingerprint}",
+                            work / (fingerprint + ".asc"), MIB, work)
+                  for name in ("SHA512SUMS", "SHA512SUMS.sign"):
+                      fetch(ISO_BASE + name, work / name, MIB, work)
+                  debian_status, expected_iso = offline(work, guard, "debian").splitlines()
+                  check(debian_status == "DEBIAN_ARCHIVE_AND_INDICES_OK" and hex_digest(expected_iso, 128),
+                        "DEBIAN_OFFLINE_RECEIPT")
+                  print(debian_status, flush=True)
+                  fetch(ISO_BASE + ISO, work / ISO, 720 * MIB, work, ISO_SHA)
+                  with (work / ISO).open("rb") as image:
+                      image.seek(0x8001)
+                      check(image.read(5) == b"CD001" and sha(work / ISO, "sha512") == expected_iso,
+                            "ISO_SIGNED_BINDING")
+                  print("DEBIAN_CD_OK", ISO_SHA, flush=True)
+                  space(work)
+                  print("APT_LOCK_PENDING_ATTESTED_DEBIAN_AMD64_BASELINE", flush=True)
+
+
+          def main():
+              phase = sys.argv[1]
+              if phase == "run":
+                  run(Path(sys.argv[2]), Path(sys.argv[3]))
+                  return
+              work = Path(sys.argv[2])
+              if phase == "tuf":
+                  tuf_update(work)
+                  return
+              # The fresh exec canary confirms that the approved guard survived execve.
+              sys.path.insert(0, str(Path(__file__).resolve().parent))
+              from offline_guard import GuardFailure, require_active
+
+              try:
+                  require_active()
+              except GuardFailure as failure:
+                  raise Stop(str(failure)) from failure
+              if phase == "debian":
+                  verify_debian(work)
+              elif phase == "publisher":
+                  verify_publisher(work)
+              elif phase == "python":
+                  verify_python(work)
+              else:
+                  check(phase == "probe", "PHASE")
+                  print("PUBLIC_FILTER_CANARY_OK")
+
+
+          if __name__ == "__main__":
+              try:
+                  main()
+              except Stop as stop:
+                  print("PUBLIC_VERIFY_STOP", stop, file=sys.stderr)
+                  sys.exit(1)
+              except error.HTTPError as failure:
+                  print("PUBLIC_VERIFY_STOP FETCH_HTTP", failure.code, file=sys.stderr)
+                  sys.exit(1)
+              except error.URLError:
+                  print("PUBLIC_VERIFY_STOP FETCH_TRANSPORT", file=sys.stderr)
+                  sys.exit(1)
+              except subprocess.TimeoutExpired:
+                  print("PUBLIC_VERIFY_STOP TOOL_TIMEOUT", file=sys.stderr)
+                  sys.exit(1)
+              except (OSError, ValueError, KeyError, TypeError):
+                  print("PUBLIC_VERIFY_STOP INVALID_RUNTIME_OR_INPUT", file=sys.stderr)
+                  sys.exit(1)
+              except Exception:
+                  print("PUBLIC_VERIFY_STOP INTERNAL", file=sys.stderr)
+                  sys.exit(1)
+          PUBLIC_VERIFY_PY
+          cat > offline_guard.py <<'PUBLIC_OFFLINE_GUARD_PY'
+          """Install a process-local socket deny policy before a reviewed verifier runs."""
+
+          import ctypes
+          import errno
+          import hashlib
+          import os
+          from pathlib import Path
+          import re
+          import socket
+          import stat
+          import sys
+
+
+          PYTHON = "/usr/bin/python3.12"
+          PR_SET_NO_NEW_PRIVS = 38
+          PR_GET_NO_NEW_PRIVS = 39
+          PR_GET_SECCOMP = 21
+          SCMP_ACT_ALLOW = 0x7FFF0000
+          SCMP_ACT_ERRNO = 0x00050000
+          BLOCKED = (
+              "socket", "socketpair", "bind", "listen", "connect", "accept", "accept4",
+              "sendto", "sendmsg", "sendmmsg", "recvfrom", "recvmsg", "recvmmsg",
+              "io_uring_setup", "io_uring_enter", "io_uring_register", "pidfd_getfd", "ptrace", "bpf",
+          )
+          PHASES = {"probe", "publisher", "python", "debian"}
+
+
+          class GuardFailure(Exception):
+              pass
+
+
+          def require(result, code):
+              if not result:
+                  raise GuardFailure(code)
+
+
+          def process_control():
+              control = ctypes.CDLL(None, use_errno=True).prctl
+              control.argtypes = [ctypes.c_int, *([ctypes.c_ulong] * 4)]
+              control.restype = ctypes.c_int
+              return control
+
+
+          def require_active():
+              control = process_control()
+              require(control(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1
+                      and control(PR_GET_SECCOMP, 0, 0, 0, 0) == 2, "FILTER_INACTIVE")
+              for family in (socket.AF_INET, socket.AF_INET6, socket.AF_UNIX):
+                  try:
+                      with socket.socket(family, socket.SOCK_STREAM):
+                          pass
+                  except OSError as failure:
+                      require(failure.errno == errno.EPERM, "FILTER_CANARY")
+                  else:
+                      raise GuardFailure("FILTER_CANARY")
+              try:
+                  pair = socket.socketpair()
+              except OSError as failure:
+                  require(failure.errno == errno.EPERM, "FILTER_CANARY")
+              else:
+                  for endpoint in pair:
+                      endpoint.close()
+                  raise GuardFailure("FILTER_CANARY")
+
+
+          def bind_functions(library):
+              types = {
+                  "seccomp_init": (ctypes.c_void_p, [ctypes.c_uint32]),
+                  "seccomp_release": (None, [ctypes.c_void_p]),
+                  "seccomp_load": (ctypes.c_int, [ctypes.c_void_p]),
+                  "seccomp_syscall_resolve_name": (ctypes.c_int, [ctypes.c_char_p]),
+                  "seccomp_rule_add": (ctypes.c_int, [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint]),
+              }
+              for name, (returns, arguments) in types.items():
+                  function = getattr(library, name)
+                  function.restype = returns
+                  function.argtypes = arguments
+
+
+          def install(path, expected):
+              identity = path.lstat()
+              require(sys.platform == "linux" and os.uname().machine == "x86_64", "FILTER_PLATFORM")
+              require(path.resolve(strict=True) == path
+                      and re.fullmatch(r"/usr/lib/x86_64-linux-gnu/libseccomp\.so\.\d+(?:\.\d+)*", str(path))
+                      and stat.S_ISREG(identity.st_mode) and identity.st_uid == 0
+                      and not identity.st_mode & 0o022 and re.fullmatch(r"[a-f0-9]{64}", expected), "FILTER_LIBRARY")
+              with path.open("rb") as stream:
+                  require(hashlib.file_digest(stream, "sha256").hexdigest() == expected, "FILTER_LIBRARY")
+              library = ctypes.CDLL(str(path), use_errno=True)
+              bind_functions(library)
+              context = library.seccomp_init(SCMP_ACT_ALLOW)
+              require(context, "FILTER_INIT")
+              try:
+                  for syscall in BLOCKED:
+                      number = library.seccomp_syscall_resolve_name(syscall.encode("ascii"))
+                      require(number >= 0 and library.seccomp_rule_add(
+                          context, SCMP_ACT_ERRNO | errno.EPERM, number, 0
+                      ) == 0, "FILTER_RULE")
+                  require(process_control()(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0, "FILTER_PRIVILEGE")
+                  require(library.seccomp_load(context) == 0, "FILTER_LOAD")
+              finally:
+                  library.seccomp_release(context)
+              require_active()
+
+
+          def main():
+              require(len(sys.argv) == 5, "FILTER_ARGUMENTS")
+              library, digest, phase, work = sys.argv[1:]
+              require(phase in PHASES and Path(work).is_absolute(), "FILTER_ARGUMENTS")
+              install(Path(library), digest)
+              entry = Path(__file__).with_name("verify.py")
+              require(entry.is_file(), "FILTER_ENTRY")
+              try:
+                  os.execv(PYTHON, [PYTHON, "-I", "-S", "-B", str(entry), phase, work])
+              except OSError as failure:
+                  raise GuardFailure("FILTER_EXEC") from failure
+
+
+          if __name__ == "__main__":
+              try:
+                  main()
+              except GuardFailure as failure:
+                  print("PUBLIC_VERIFY_STOP", failure, file=sys.stderr)
+                  sys.exit(1)
+              except (OSError, AttributeError):
+                  print("PUBLIC_VERIFY_STOP FILTER_INIT", file=sys.stderr)
+                  sys.exit(1)
+              except Exception:
+                  print("PUBLIC_VERIFY_STOP FILTER_INIT", file=sys.stderr)
+                  sys.exit(1)
+          PUBLIC_OFFLINE_GUARD_PY
+          timeout 19m env -i HOME="$work" TMPDIR="$work" PATH=/usr/bin:/bin LC_ALL=C ImageOS="$ImageOS" ImageVersion="$ImageVersion" /usr/bin/python3.12 -I -S -B "$work/verify.py" run "$work/pins.json" "$work/public-source.sha256"
